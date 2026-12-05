@@ -1,0 +1,42 @@
+import ipaddress
+import json
+import re
+from typing import Any, Dict, List
+
+IPV4_RE = re.compile(r"\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b")
+SHA256_RE = re.compile(r"\b[a-fA-F0-9]{64}\b")
+MD5_RE = re.compile(r"\b[a-fA-F0-9]{32}\b")
+DOMAIN_RE = re.compile(
+    r"\b(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:com|net|org|io|ru|cn|xyz|top|info|biz|cc|tk)\b"
+)
+
+
+def is_public_ip(ip_str: str) -> bool:
+    try:
+        ip_obj = ipaddress.ip_address(ip_str)
+        return not (
+            ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_reserved
+            or ip_obj.is_multicast
+            or ip_obj.is_link_local
+        )
+    except ValueError:
+        return False
+
+
+def extract_iocs(alert: Dict[str, Any]) -> Dict[str, List[str]]:
+    raw_text = json.dumps(alert, default=str)
+
+    all_ips = set(IPV4_RE.findall(raw_text))
+    public_ips = sorted(ip for ip in all_ips if is_public_ip(ip))
+    sha256s = sorted(set(SHA256_RE.findall(raw_text)))
+    md5s = sorted(set(MD5_RE.findall(raw_text)) - set(sha256s))
+    domains = sorted(set(d.lower() for d in DOMAIN_RE.findall(raw_text)))
+
+    return {
+        "public_ips": public_ips[:15],
+        "sha256": sha256s[:10],
+        "md5": md5s[:10],
+        "domains": domains[:15],
+    }
