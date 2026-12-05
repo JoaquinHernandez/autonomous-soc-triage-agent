@@ -1,0 +1,20 @@
+{
+  "id": "1733412000.99124",
+  "timestamp": "2026-12-05T17:20:00.000+0000",
+  "rule": {
+    "level": 10,
+    "description": "sshd: Multiple authentication failures followed by successful login.",
+    "id": "5712",
+    "groups": ["syslog", "sshd", "authentication_failures"]
+  },
+  "agent": {
+    "id": "004",
+    "name": "prod-linux-app-01",
+    "ip": "10.0.12.45"
+  },
+  "data": {
+    "srcip": "185.220.101.42",
+    "dstuser": "root"
+  },
+  "full_log": "Dec  5 17:19:58 prod-linux-app-01 sshd[24112]: Accepted password for root from 185.220.101.42 port 52344 ssh2"
+}
